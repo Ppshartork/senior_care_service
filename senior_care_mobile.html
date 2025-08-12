@@ -1,230 +1,412 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Сервис помощи пожилым</title>
-    <style>
-      /* Простой адаптивный дизайн, имитирующий мобильный вид */
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        background: #f5f5f5;
-      }
-      .container {
-        max-width: 420px;
-        margin: 0 auto;
-        min-height: 100vh;
-        background: #ffffff;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-        padding: 1rem;
-        box-sizing: border-box;
-      }
-      h1 {
-        font-size: 1.5rem;
-        margin-bottom: 1rem;
-        text-align: center;
-      }
-      h2 {
-        font-size: 1.2rem;
-        margin-top: 2rem;
-        margin-bottom: 0.5rem;
-      }
-      .card {
-        border: 1px solid #ddd;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        border-radius: 6px;
-        background-color: #fafafa;
-      }
-      .card button {
-        display: block;
-        width: 100%;
-        padding: 0.5rem;
-        margin-top: 0.5rem;
-        font-size: 1rem;
-        color: #fff;
-        background-color: #007bff;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-      }
-      .card form {
-        margin-top: 0.5rem;
-        display: flex;
-        flex-direction: column;
-      }
-      .card input,
-      .card textarea {
-        padding: 0.5rem;
-        margin-bottom: 0.5rem;
-        font-size: 0.9rem;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-      }
-      .card form button {
-        background-color: #28a745;
-      }
-      .card form button.cancel {
-        background-color: #6c757d;
-        margin-top: 0;
-      }
-      #appointment-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-      }
-      #appointment-list li {
-        padding: 0.5rem 0;
-        border-bottom: 1px solid #eee;
-        font-size: 0.9rem;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>Сервис помощи пожилым</h1>
-      <input type="text" id="search-input" placeholder="Поиск по городу" style="width:100%;padding:0.5rem;margin-bottom:1rem;border:1px solid #ccc;border-radius:4px;"/>
-      <div id="caregiver-list"></div>
-      <h2>Ваши записи</h2>
-      <ul id="appointment-list"></ul>
-    </div>
-    <script>
-      // Инициализация списка сиделок (можно дополнить или изменить)
-      const caregivers = [
-        {
-          name: "Анна Петрова",
-          city: "Алматы",
-          specialization: "Помощь по дому, приготовление еды",
-          contact: "+7\u00a0700\u00a0123\u201145\u201167",
-          rating: 4.8,
-        },
-        {
-          name: "Ольга Сидорова",
-          city: "Нур-Султан",
-          specialization:
-            "Сопровождение на прогулках, контроль приёма лекарств",
-          contact: "+7\u00a0701\u00a0765\u201143\u201121",
-          rating: 4.5,
-        },
-      ];
-      const appointments = [];
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Забота — сервис помощи пожилым</title>
+  <style>
+    /* Основные стили для простого мобильного интерфейса */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+    .nav {
+      display: flex;
+      background-color: #007bff;
+      color: #fff;
+    }
+    .nav button {
+      flex: 1;
+      padding: 0.6rem;
+      font-size: 0.9rem;
+      border: none;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+    .nav button.active {
+      background-color: #0056b3;
+    }
+    .section {
+      display: none;
+      padding: 1rem;
+    }
+    .section.active {
+      display: block;
+    }
+    .card {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+    }
+    .card p {
+      margin: 0.2rem 0;
+    }
+    .card button {
+      display: block;
+      width: 100%;
+      margin-top: 0.5rem;
+      padding: 0.6rem;
+      font-size: 0.9rem;
+      border: none;
+      color: #fff;
+      background-color: #007bff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .card button:disabled {
+      background-color: #ccc;
+      cursor: default;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    label {
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+    li {
+      margin-bottom: 0.5rem;
+    }
+    .rating {
+      color: #ffa500;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <button id="nav-sitters" class="active" onclick="showSection('sitters')">Сиделки</button>
+    <button id="nav-delivery" onclick="showSection('delivery')">Доставка</button>
+    <button id="nav-doctor" onclick="showSection('doctor')">Врач</button>
+    <button id="nav-meds" onclick="showSection('meds')">Лекарства</button>
+    <button id="nav-bills" onclick="showSection('bills')">Счета</button>
+    <button id="nav-volunteers" onclick="showSection('volunteers')">Помощь</button>
+  </nav>
 
-      // Отрисовка списка сиделок
-      function renderCaregivers(filter = "") {
-        const listDiv = document.getElementById("caregiver-list");
-        listDiv.innerHTML = "";
-        const lowerFilter = filter.trim().toLowerCase();
-        caregivers.forEach((cg, idx) => {
-          if (
-            lowerFilter &&
-            !cg.city.toLowerCase().includes(lowerFilter) &&
-            !cg.name.toLowerCase().includes(lowerFilter)
-          ) {
-            return;
-          }
-          const card = document.createElement("div");
-          card.className = "card";
-          // Генерация строк рейтинга в виде звёзд или числа
-          const stars = Math.round(cg.rating);
-          let ratingHtml = "";
-          for (let i = 0; i < stars; i++) {
-            ratingHtml += "★";
-          }
-          ratingHtml += ` (${cg.rating.toFixed(1)})`;
-          card.innerHTML = `
-            <strong>${cg.name}</strong><br />
-            ${cg.city} | ${cg.specialization}<br />
-            <small>${cg.contact}</small><br />
-            <small>Рейтинг: ${ratingHtml}</small>
-          `;
-          const btn = document.createElement("button");
-          btn.textContent = "Записаться";
-          btn.addEventListener("click", () => toggleForm(card, idx));
-          card.appendChild(btn);
-          listDiv.appendChild(card);
-        });
-      }
+  <!-- Секция сиделок -->
+  <section id="sitters" class="section active">
+    <h2>Найти сиделку</h2>
+    <input type="text" id="sitterSearch" placeholder="Поиск по имени или городу" oninput="renderCaregivers()" />
+    <div id="caregiverList"></div>
+    <h3>Ваши записи</h3>
+    <ul id="appointmentsList"></ul>
+  </section>
 
-      // Показ/скрытие формы записи
-      function toggleForm(card, idx) {
-        // Удаление существующей формы, если она уже открыта
-        const existing = card.querySelector("form");
-        if (existing) {
-          existing.remove();
-          return;
-        }
-        // Создание формы
-        const form = document.createElement("form");
-        form.innerHTML = `
-          <input type="date" name="date" />
-          <input type="time" name="time" />
-          <textarea name="notes" rows="2" placeholder="Комментарий (необязательно)"></textarea>
-          <button type="submit">Подтвердить</button>
-          <button type="button" class="cancel">Отмена</button>
+  <!-- Секция доставки -->
+  <section id="delivery" class="section">
+    <h2>Заказ доставки</h2>
+    <label>Тип заказа</label>
+    <select id="deliveryType">
+      <option value="products">Продукты</option>
+      <option value="food">Готовая еда</option>
+      <option value="medicine">Лекарства</option>
+    </select>
+    <label>Наименование</label>
+    <input type="text" id="deliveryItem" placeholder="Введите товар или блюдо" />
+    <button onclick="addToCart()">Добавить в корзину</button>
+    <h3>Корзина</h3>
+    <ul id="cartList"></ul>
+    <button onclick="placeOrder()" id="placeOrderBtn">Оформить заказ</button>
+    <h3>Заказы</h3>
+    <ul id="ordersList"></ul>
+  </section>
+
+  <!-- Секция врача -->
+  <section id="doctor" class="section">
+    <h2>Запись к врачу</h2>
+    <div id="doctorList"></div>
+    <h3>Ваши записи</h3>
+    <ul id="doctorAppointmentsList"></ul>
+  </section>
+
+  <!-- Секция лекарств -->
+  <section id="meds" class="section">
+    <h2>Напоминания о лекарствах</h2>
+    <label>Название</label>
+    <input type="text" id="medName" />
+    <label>Дозировка</label>
+    <input type="text" id="medDose" />
+    <label>Время приёма</label>
+    <select id="medTime">
+      <option value="Утро">Утро</option>
+      <option value="День">День</option>
+      <option value="Вечер">Вечер</option>
+    </select>
+    <button onclick="addMedicine()">Добавить</button>
+    <h3>Список лекарств</h3>
+    <ul id="medList"></ul>
+  </section>
+
+  <!-- Секция счетов -->
+  <section id="bills" class="section">
+    <h2>Оплата счетов</h2>
+    <label>Название услуги</label>
+    <input type="text" id="billName" />
+    <label>Сумма (₽)</label>
+    <input type="number" id="billAmount" />
+    <label>Срок оплаты</label>
+    <input type="date" id="billDue" />
+    <button onclick="addBill()">Добавить счёт</button>
+    <h3>Список счетов</h3>
+    <ul id="billList"></ul>
+  </section>
+
+  <!-- Секция волонтерской помощи -->
+  <section id="volunteers" class="section">
+    <h2>Запросить помощь</h2>
+    <label>Категория</label>
+    <select id="volType">
+      <option value="Уборка">Уборка</option>
+      <option value="Ремонт">Ремонт</option>
+      <option value="Прогулка">Прогулка</option>
+      <option value="Общение">Общение</option>
+      <option value="Другое">Другое</option>
+    </select>
+    <label>Описание</label>
+    <textarea id="volDesc" rows="3" placeholder="Опишите вашу просьбу"></textarea>
+    <button onclick="addVolunteerRequest()">Отправить запрос</button>
+    <h3>Ваши запросы</h3>
+    <ul id="volList"></ul>
+  </section>
+
+  <script>
+    // Переключение секций
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('nav-' + id).classList.add('active');
+    }
+
+    // Данные и функции для раздела сиделок
+    const caregivers = [
+      { name: 'Анна Петрова', city: 'Алматы', skills: 'Помощь по дому, приготовление еды', phone: '+7 700 123‑45‑67', rating: 4.8 },
+      { name: 'Ольга Сидорова', city: 'Нур‑Султан', skills: 'Сопровождение на прогулках, контроль приёма лекарств', phone: '+7 701 765‑43‑21', rating: 4.5 }
+    ];
+    let appointments = [];
+
+    function renderCaregivers() {
+      const list = document.getElementById('caregiverList');
+      const search = document.getElementById('sitterSearch').value.toLowerCase();
+      list.innerHTML = '';
+      caregivers.filter(c => c.name.toLowerCase().includes(search) || c.city.toLowerCase().includes(search)).forEach((c, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const stars = '★'.repeat(Math.round(c.rating)) + '☆'.repeat(5 - Math.round(c.rating));
+        card.innerHTML = `
+          <h3>${c.name}</h3>
+          <p><strong>Город:</strong> ${c.city}</p>
+          <p><strong>Навыки:</strong> ${c.skills}</p>
+          <p><span class="rating">${stars}</span> (${c.rating.toFixed(1)})</p>
+          <button onclick="bookSitter(${index})">Записаться</button>
         `;
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          bookAppointment(idx, form);
-          form.remove();
-        });
-        form.querySelector(".cancel").addEventListener("click", () => form.remove());
-        card.appendChild(form);
-      }
-
-      // Создание записи
-      function bookAppointment(idx, form) {
-        const dateField = form.querySelector("input[name=date]");
-        const timeField = form.querySelector("input[name=time]");
-        const notesField = form.querySelector("textarea[name=notes]");
-        // Значения по умолчанию: текущая дата и следующий час
-        const today = new Date();
-        const defaultDate = today.toLocaleDateString("ru-RU");
-        const nextHour = new Date(today.getTime() + 60 * 60 * 1000);
-        const defaultTime = nextHour
-          .toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-        const apptDate = dateField.value ? formatDate(dateField.value) : defaultDate;
-        const apptTime = timeField.value || defaultTime;
-        const notes = notesField.value.trim();
-        appointments.push({
-          caregiver: caregivers[idx],
-          date: apptDate,
-          time: apptTime,
-          notes: notes,
-        });
-        renderAppointments();
-        alert("Запись создана!");
-      }
-
-      // Форматирование ISO-8601 даты (YYYY-MM-DD) в DD.MM.YYYY
-      function formatDate(isoDate) {
-        const [y, m, d] = isoDate.split("-");
-        return `${d}.${m}.${y}`;
-      }
-
-      // Отрисовка записей
-      function renderAppointments() {
-        const listEl = document.getElementById("appointment-list");
-        listEl.innerHTML = "";
-        appointments.forEach((appt) => {
-          const item = document.createElement("li");
-          item.textContent = `${appt.caregiver.name} (${appt.caregiver.city}) — ${appt.date} ${appt.time}`;
-          if (appt.notes) {
-            const notesSpan = document.createElement("span");
-            notesSpan.textContent = ` | ${appt.notes}`;
-            item.appendChild(notesSpan);
-          }
-          listEl.appendChild(item);
-        });
-      }
-
-      // Первичный рендер
-      renderCaregivers();
-      // Поиск по городу/имени
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        renderCaregivers(e.target.value);
+        list.appendChild(card);
       });
-    </script>
-  </body>
+    }
+    function bookSitter(index) {
+      const caregiver = caregivers[index];
+      const date = prompt('Введите дату (дд.мм.гггг)', '');
+      const time = prompt('Введите время (чч:мм)', '');
+      if (date && time) {
+        appointments.push({ caregiver, date, time });
+        alert('Запись создана!');
+        renderAppointments();
+      }
+    }
+    function renderAppointments() {
+      const list = document.getElementById('appointmentsList');
+      list.innerHTML = '';
+      appointments.forEach((a, idx) => {
+        const li = document.createElement('li');
+        li.textContent = `${a.caregiver.name} (${a.caregiver.city}) — ${a.date} ${a.time}`;
+        list.appendChild(li);
+      });
+    }
+
+    // Данные и функции для раздела доставки
+    let cart = [];
+    let orders = [];
+    function addToCart() {
+      const type = document.getElementById('deliveryType').value;
+      const item = document.getElementById('deliveryItem').value.trim();
+      if (!item) return;
+      cart.push({ type, item });
+      document.getElementById('deliveryItem').value = '';
+      renderCart();
+    }
+    function renderCart() {
+      const list = document.getElementById('cartList');
+      list.innerHTML = '';
+      cart.forEach((c, idx) => {
+        const li = document.createElement('li');
+        li.textContent = `${c.type}: ${c.item}`;
+        list.appendChild(li);
+      });
+      document.getElementById('placeOrderBtn').disabled = cart.length === 0;
+    }
+    function placeOrder() {
+      const date = new Date();
+      const orderId = orders.length + 1;
+      orders.push({ id: orderId, items: [...cart], date: date.toLocaleString() });
+      cart = [];
+      renderCart();
+      renderOrders();
+      alert('Заказ оформлен');
+    }
+    function renderOrders() {
+      const list = document.getElementById('ordersList');
+      list.innerHTML = '';
+      orders.forEach(order => {
+        const li = document.createElement('li');
+        const itemsText = order.items.map(i => i.item).join(', ');
+        li.textContent = `#${order.id} — ${itemsText} — ${order.date}`;
+        list.appendChild(li);
+      });
+    }
+
+    // Данные и функции для раздела врача
+    const doctors = [
+      { name: 'Терапевт' },
+      { name: 'Кардиолог' },
+      { name: 'Невролог' }
+    ];
+    let doctorAppointments = [];
+    function renderDoctors() {
+      const list = document.getElementById('doctorList');
+      list.innerHTML = '';
+      doctors.forEach((d, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${d.name}</h3>
+          <button onclick="scheduleDoctor(${index})">Записаться</button>
+        `;
+        list.appendChild(card);
+      });
+    }
+    function scheduleDoctor(index) {
+      const doctor = doctors[index];
+      const date = prompt('Введите дату (дд.мм.гггг)', '');
+      const time = prompt('Введите время (чч:мм)', '');
+      if (date && time) {
+        doctorAppointments.push({ doctor, date, time });
+        alert('Запись к врачу создана');
+        renderDoctorAppointments();
+      }
+    }
+    function renderDoctorAppointments() {
+      const list = document.getElementById('doctorAppointmentsList');
+      list.innerHTML = '';
+      doctorAppointments.forEach(app => {
+        const li = document.createElement('li');
+        li.textContent = `${app.doctor.name} — ${app.date} ${app.time}`;
+        list.appendChild(li);
+      });
+    }
+
+    // Данные и функции для раздела лекарств
+    let meds = [];
+    function addMedicine() {
+      const name = document.getElementById('medName').value.trim();
+      const dose = document.getElementById('medDose').value.trim();
+      const time = document.getElementById('medTime').value;
+      if (!name || !dose) return;
+      meds.push({ name, dose, time });
+      document.getElementById('medName').value = '';
+      document.getElementById('medDose').value = '';
+      renderMeds();
+    }
+    function renderMeds() {
+      const list = document.getElementById('medList');
+      list.innerHTML = '';
+      meds.forEach(med => {
+        const li = document.createElement('li');
+        li.textContent = `${med.name} — ${med.dose}, ${med.time}`;
+        list.appendChild(li);
+      });
+    }
+
+    // Данные и функции для раздела счетов
+    let bills = [];
+    function addBill() {
+      const name = document.getElementById('billName').value.trim();
+      const amount = parseFloat(document.getElementById('billAmount').value);
+      const due = document.getElementById('billDue').value;
+      if (!name || isNaN(amount) || !due) return;
+      bills.push({ name, amount, due, paid: false });
+      document.getElementById('billName').value = '';
+      document.getElementById('billAmount').value = '';
+      document.getElementById('billDue').value = '';
+      renderBills();
+    }
+    function togglePaid(index) {
+      bills[index].paid = !bills[index].paid;
+      renderBills();
+    }
+    function renderBills() {
+      const list = document.getElementById('billList');
+      list.innerHTML = '';
+      bills.forEach((bill, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = `${bill.name} — ${bill.amount.toFixed(2)}₽ (до ${bill.due}) ` +
+          `<button onclick="togglePaid(${index})">${bill.paid ? 'Оплачено' : 'Оплатить'}</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    // Данные и функции для раздела волонтёрской помощи
+    let volRequests = [];
+    function addVolunteerRequest() {
+      const type = document.getElementById('volType').value;
+      const desc = document.getElementById('volDesc').value.trim();
+      if (!desc) return;
+      volRequests.push({ type, desc, status: 'В обработке' });
+      document.getElementById('volDesc').value = '';
+      renderVolRequests();
+      alert('Запрос отправлен');
+    }
+    function renderVolRequests() {
+      const list = document.getElementById('volList');
+      list.innerHTML = '';
+      volRequests.forEach(req => {
+        const li = document.createElement('li');
+        li.textContent = `${req.type}: ${req.desc} — ${req.status}`;
+        list.appendChild(li);
+      });
+    }
+
+    // Первоначальная отрисовка списков при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCaregivers();
+      renderAppointments();
+      renderCart();
+      renderOrders();
+      renderDoctors();
+      renderDoctorAppointments();
+      renderMeds();
+      renderBills();
+      renderVolRequests();
+    });
+  </script>
+</body>
 </html>

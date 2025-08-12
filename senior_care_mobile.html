@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сервис помощи пожилым</title>
+    <style>
+      /* Простой адаптивный дизайн, имитирующий мобильный вид */
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: #f5f5f5;
+      }
+      .container {
+        max-width: 420px;
+        margin: 0 auto;
+        min-height: 100vh;
+        background: #ffffff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        padding: 1rem;
+        box-sizing: border-box;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        text-align: center;
+      }
+      h2 {
+        font-size: 1.2rem;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .card {
+        border: 1px solid #ddd;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 6px;
+        background-color: #fafafa;
+      }
+      .card button {
+        display: block;
+        width: 100%;
+        padding: 0.5rem;
+        margin-top: 0.5rem;
+        font-size: 1rem;
+        color: #fff;
+        background-color: #007bff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .card form {
+        margin-top: 0.5rem;
+        display: flex;
+        flex-direction: column;
+      }
+      .card input,
+      .card textarea {
+        padding: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .card form button {
+        background-color: #28a745;
+      }
+      .card form button.cancel {
+        background-color: #6c757d;
+        margin-top: 0;
+      }
+      #appointment-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      #appointment-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #eee;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Сервис помощи пожилым</h1>
+      <input type="text" id="search-input" placeholder="Поиск по городу" style="width:100%;padding:0.5rem;margin-bottom:1rem;border:1px solid #ccc;border-radius:4px;"/>
+      <div id="caregiver-list"></div>
+      <h2>Ваши записи</h2>
+      <ul id="appointment-list"></ul>
+    </div>
+    <script>
+      // Инициализация списка сиделок (можно дополнить или изменить)
+      const caregivers = [
+        {
+          name: "Анна Петрова",
+          city: "Алматы",
+          specialization: "Помощь по дому, приготовление еды",
+          contact: "+7\u00a0700\u00a0123\u201145\u201167",
+          rating: 4.8,
+        },
+        {
+          name: "Ольга Сидорова",
+          city: "Нур-Султан",
+          specialization:
+            "Сопровождение на прогулках, контроль приёма лекарств",
+          contact: "+7\u00a0701\u00a0765\u201143\u201121",
+          rating: 4.5,
+        },
+      ];
+      const appointments = [];
+
+      // Отрисовка списка сиделок
+      function renderCaregivers(filter = "") {
+        const listDiv = document.getElementById("caregiver-list");
+        listDiv.innerHTML = "";
+        const lowerFilter = filter.trim().toLowerCase();
+        caregivers.forEach((cg, idx) => {
+          if (
+            lowerFilter &&
+            !cg.city.toLowerCase().includes(lowerFilter) &&
+            !cg.name.toLowerCase().includes(lowerFilter)
+          ) {
+            return;
+          }
+          const card = document.createElement("div");
+          card.className = "card";
+          // Генерация строк рейтинга в виде звёзд или числа
+          const stars = Math.round(cg.rating);
+          let ratingHtml = "";
+          for (let i = 0; i < stars; i++) {
+            ratingHtml += "★";
+          }
+          ratingHtml += ` (${cg.rating.toFixed(1)})`;
+          card.innerHTML = `
+            <strong>${cg.name}</strong><br />
+            ${cg.city} | ${cg.specialization}<br />
+            <small>${cg.contact}</small><br />
+            <small>Рейтинг: ${ratingHtml}</small>
+          `;
+          const btn = document.createElement("button");
+          btn.textContent = "Записаться";
+          btn.addEventListener("click", () => toggleForm(card, idx));
+          card.appendChild(btn);
+          listDiv.appendChild(card);
+        });
+      }
+
+      // Показ/скрытие формы записи
+      function toggleForm(card, idx) {
+        // Удаление существующей формы, если она уже открыта
+        const existing = card.querySelector("form");
+        if (existing) {
+          existing.remove();
+          return;
+        }
+        // Создание формы
+        const form = document.createElement("form");
+        form.innerHTML = `
+          <input type="date" name="date" />
+          <input type="time" name="time" />
+          <textarea name="notes" rows="2" placeholder="Комментарий (необязательно)"></textarea>
+          <button type="submit">Подтвердить</button>
+          <button type="button" class="cancel">Отмена</button>
+        `;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          bookAppointment(idx, form);
+          form.remove();
+        });
+        form.querySelector(".cancel").addEventListener("click", () => form.remove());
+        card.appendChild(form);
+      }
+
+      // Создание записи
+      function bookAppointment(idx, form) {
+        const dateField = form.querySelector("input[name=date]");
+        const timeField = form.querySelector("input[name=time]");
+        const notesField = form.querySelector("textarea[name=notes]");
+        // Значения по умолчанию: текущая дата и следующий час
+        const today = new Date();
+        const defaultDate = today.toLocaleDateString("ru-RU");
+        const nextHour = new Date(today.getTime() + 60 * 60 * 1000);
+        const defaultTime = nextHour
+          .toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        const apptDate = dateField.value ? formatDate(dateField.value) : defaultDate;
+        const apptTime = timeField.value || defaultTime;
+        const notes = notesField.value.trim();
+        appointments.push({
+          caregiver: caregivers[idx],
+          date: apptDate,
+          time: apptTime,
+          notes: notes,
+        });
+        renderAppointments();
+        alert("Запись создана!");
+      }
+
+      // Форматирование ISO-8601 даты (YYYY-MM-DD) в DD.MM.YYYY
+      function formatDate(isoDate) {
+        const [y, m, d] = isoDate.split("-");
+        return `${d}.${m}.${y}`;
+      }
+
+      // Отрисовка записей
+      function renderAppointments() {
+        const listEl = document.getElementById("appointment-list");
+        listEl.innerHTML = "";
+        appointments.forEach((appt) => {
+          const item = document.createElement("li");
+          item.textContent = `${appt.caregiver.name} (${appt.caregiver.city}) — ${appt.date} ${appt.time}`;
+          if (appt.notes) {
+            const notesSpan = document.createElement("span");
+            notesSpan.textContent = ` | ${appt.notes}`;
+            item.appendChild(notesSpan);
+          }
+          listEl.appendChild(item);
+        });
+      }
+
+      // Первичный рендер
+      renderCaregivers();
+      // Поиск по городу/имени
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        renderCaregivers(e.target.value);
+      });
+    </script>
+  </body>
+</html>
